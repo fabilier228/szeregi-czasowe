@@ -65,14 +65,6 @@ def run(y):
     print(yearly.round(2).to_string())
     yearly.to_csv(RESULTS_DIR / "zmiany_roczne.csv")
 
-    fig, ax = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
-    ax[0].plot(dynamics["indeks_jednopodstawowy"])
-    ax[0].axhline(100, color="grey", lw=0.8)
-    ax[0].set_title("Indeks jednopodstawowy (pierwszy miesiąc = 100)")
-    ax[1].bar(dynamics.index, dynamics["stopa_zwrotu_log_%"], width=20)
-    ax[1].set_title("Miesięczne logarytmiczne stopy zwrotu [%]")
-    save_fig(fig, "02_dynamika.png")
-
     # --- Identyfikacja składowych: dekompozycja klasyczna (model multiplikatywny)
     decomposition = seasonal_decompose(y, model="multiplicative", period=PERIOD)
     fig = decomposition.plot()
@@ -82,14 +74,6 @@ def run(y):
     seasonal_idx = decomposition.seasonal.groupby(decomposition.seasonal.index.month).first()
     print("\nWskaźniki sezonowości (dekompozycja multiplikatywna):")
     print(seasonal_idx.round(3).to_string())
-
-    # Czy jest sezonowość? Rozkład stóp zwrotu wg miesiąca kalendarzowego
-    returns = dynamics["stopa_zwrotu_log_%"].dropna()
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.boxplot([returns[returns.index.month == m] for m in range(1, 13)], tick_labels=range(1, 13))
-    ax.axhline(0, color="grey", lw=0.8)
-    ax.set_title("Stopy zwrotu wg miesiąca kalendarzowego [%]")
-    save_fig(fig, "04_sezonowosc_boxplot.png")
 
     return {"dynamics": dynamics, "decomposition": decomposition}
 

@@ -52,8 +52,6 @@ def run(y):
     forecasts["Naiwna"] = pd.Series(train.iloc[-1], index=test.index)
 
     # --- Średnie ruchome (prognoza na t = średnia z k poprzednich okresów)
-    # Scentrowana 2x12 - wyłącznie wygładzenie / ocena trendu (nie da się nią prognozować)
-    ma_2x12 = y.rolling(12).mean().rolling(2).mean().shift(-6)
     sma = train.rolling(MA_K).mean()
     wma = train.rolling(MA_K).apply(lambda x: np.dot(x, MA_WEIGHTS), raw=True)
     fitted[f"MA({MA_K})"] = sma.shift(1)
@@ -129,16 +127,7 @@ def run(y):
         print(comparison.round(2).to_string())
     comparison.to_csv(RESULTS_DIR / "porownanie_metod.csv")
 
-    # --- Wykresy: wygładzenie średnimi ruchomymi oraz dopasowania i prognozy
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(y, label="cena", color="black", lw=1)
-    ax.plot(ma_2x12, label="MA 2x12 (scentrowana)")
-    ax.plot(y.rolling(MA_K).mean(), label=f"MA({MA_K})")
-    ax.plot(y.rolling(MA_K).apply(lambda x: np.dot(x, MA_WEIGHTS), raw=True), label=f"Ważona MA({MA_K})")
-    ax.legend()
-    ax.set_title("Wygładzanie średnimi ruchomymi")
-    save_fig(fig, "05_srednie_ruchome.png")
-
+    # --- Wykres: dopasowania i prognozy
     fig, ax = plt.subplots(2, 1, figsize=(11, 10), sharex=True)
     panels = [["Brown", "Holt", "Holt-Winters"],
               ["Trend liniowy", "Trend kwadratowy", "Trend wykładniczy", "Trend liniowy + sezon"]]
